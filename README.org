@@ -1,7 +1,7 @@
-* [[https://owncloud.gwdg.de/index.php/s/Rh9DM2BAy98OCNK][=alby=]]: Alignment-Based local homololgY
+* [[https://owncloud.gwdg.de/index.php/s/Rh9DM2BAy98OCNK][alby]]: Alignment-Based local homololgY
 Given one query sequence and two or more subject sequences, we'd like
 to find the closest neighbor among the subjects as we move along the
-query. Our experimental program [[https://github.com/evolbioinf/alfy][=alfy=]] for Alignment-Free local
+query. Our experimental program [[https://github.com/evolbioinf/alfy][alfy]]for Alignment-Free local
 homologY, is one solution to this problem. The scripts collected here
 are meant as an alignment-based alternative.
 

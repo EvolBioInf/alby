@@ -1,0 +1,114 @@
+#+begin_export latex
+The problem we are trying to solve is how to locate changes in local
+homology along a query sequence when compared to a set of subject
+sequences. To illustrate this problem, we simulate a single crossover
+event using \ty{cross.sh} from the \ty{alfy} tutorial. This generates
+two subject sequences and one query sequence that is a recombinant
+between the two subject sequences. We seed the random number generator
+of \ty{cross.sh} to keep the results stable, but they are quite
+general, so please also explore without seeding.
+#+end_export
+#+begin_src sh <<cli>>=
+  bash cross.sh -s 4
+#+end_src
+#+begin_export latex
+We can use \ty{alfy} to get a reasonable estimate of the recombination
+break point at position 5000.
+#+end_export
+#+begin_src sh <<cli>>=
+  alfy -i q.fasta -j s.fasta
+#+end_src
+#+begin_export latex
+\begin{verbatim}
+>q
+1       4965     109.1  s_1
+4966    10000     69.3  s_2
+\end{verbatim}
+However, when we run Blast, we get no indication of the break point.
+#+end_export
+#+begin_src sh <<cli>>=
+  blastn -query q.fasta -subject s.fasta -outfmt 6
+#+end_src
+#+begin_export latex
+\begin{verbatim}
+q s_2 94.509 9998  549 0 3 10000 3 10000 0.0 15422
+q s_1 94.301 10002 566 2 1 10000 1 10000 0.0 15309
+\end{verbatim}
+#+end_export
+#+begin_export latex
+We can check the results of \ty{alfy} with Blast. So we cut the query
+into the two intervals reported by \ty{alfy}, 1--4965 and 4966--10000.
+#+end_export
+#+begin_src sh <<cli>>=
+  cutSeq -r 1-4965 q.fasta > q1.fasta
+  cutSeq -r 4966-10000 q.fasta > q2.fasta
+#+end_src
+#+begin_export latex
+Then we confirm the \ty{alfy} annotation for the first half of the
+query, 1.
+#+end_export
+#+begin_src sh <<cli>>=
+  blastn -query q1.fasta -subject s.fasta -outfmt 6
+#+end_src
+#+begin_export latex
+\begin{verbatim}
+q s_1 99.033 4965 48  0 1 4965 1 4965 0.0 8903
+q s_2 90.127 4963 490 0 3 4965 3 4965 0.0 6451
+\end{verbatim}
+#+end_export
+#+begin_export latex
+We also confirm the \ty{alfy} annotation for the second half of the
+query, 2.
+#+end_export
+#+begin_src sh <<cli>>=
+  blastn -query q2.fasta -subject s.fasta -outfmt 6
+#+end_src
+#+begin_export latex
+\begin{verbatim}
+q s_2 98.828 5035 59  0 1 5035 4966 10000 0.0 8972
+q s_1 89.637 5037 518 2 1 5035 4966 10000 0.0 6407
+\end{verbatim}
+#+end_export
+#+begin_export latex
+To recap, the problem we are trying to solve is to identify changes in
+local homology. For this we have an alignment-free tool,
+\ty{alfy}~\cite{dom11:ali}. We would also like to have a conventional,
+alignment-based tool to compare \ty{alfy} to. We will construct this
+using Blast, which brings us to the tasks for this project.
+
+\section{Blast-Based Annotation}
+We illustrate Blast-based annotation by continuing with the example
+from above. We begin by converting the subject sequences into a Blast
+database.
+#+end_export
+#+begin_src sh <<cli>>=
+  makeblastdb -in s.fasta -out s -dbtype nucl
+#+end_src
+#+begin_export latex
+Then we run Blast on sliding windows of length 100 that advance by 10
+nucleotides between each analysis. We generate the overlapping
+fragments with \ty{splitSeq}, which is part of the Biobox package and
+store them in file \ty{q.bl}.
+#+end_export
+#+begin_src sh <<cli>>=
+  splitSeq -l 100 -s 10 q.fasta |
+      blastn -db s -outfmt "6 qacc sacc bitscore" > q.bl
+#+end_src
+#+begin_export latex
+We convert the Blast output to BED tools input and extract the
+annotations. Note that BED intervals are zero-based and end-exclusive.
+#+end_export
+#+begin_src sh <<cli>>=
+  awk -f blast2bed.awk q.bl |
+      awk -f getAnn.awk
+#+end_src
+#+begin_export latex
+\begin{verbatim}
+q    0  5030 s_1
+q 4940 10000 s_2
+\end{verbatim}
+We can take the midpoint between 4941 and 5030 as the break point
+predicted with Blast, between 4985 and 4986. This is close to the true
+result, 5000/5001. It is also close to the \ty{alfy} result, where the
+break point is located between 4965/4966.
+#+end_export

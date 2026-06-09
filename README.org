@@ -1,0 +1,23 @@
+* [[https://owncloud.gwdg.de/index.php/s/Rh9DM2BAy98OCNK][`alby`]]: Alignment-Based local homololgY
+Given one query sequence and two or more subject sequences, we'd like
+to find the closest neighbor among the subjects as we move along the
+query. Our experimental program [[https://github.com/evolbioinf/alfy][`alfy`]] for Alignment-Free local
+homologY, is one solution to this problem. The scripts collected here
+are meant as an alignment-based alternative.
+
+** Authors
+[[https://beatrizvm.github.io/][Beatriz Vieira-Mourato]] & [[https://www.evolbio.mpg.de/mitarbeiter/12020][Bernhard Haubold]]
+
+** Dependencies
+The programs in this repository depend on `ncbi-blast+`, `bedtools`,
+and the programs of the [[https://github.com/evolbioinf/biobox][Biobox]] package. On a Debian-type system, these
+three dependencies can be installed by running
+#+begin_src sh
+  bash scripts/setup.sh
+#+end_src
+Now we can set up the directory `tutorial` and change into it.
+#+begin_src sh
+  make tutorial
+  cd tutorial
+#+end_src
+This contains the scripts to follow the [[https://owncloud.gwdg.de/index.php/s/Rh9DM2BAy98OCNK][tutorial]].

@@ -1,0 +1,119 @@
+#+begin_export latex
+\section{\ty{blast2bed.awk}}
+The program \ty{blast2bed.awk} takes as input the output of a Blast
+search on fragments generated with the program
+\ty{splitSeq}. Figure~\ref{fig:b2b}A shows an example that consists of
+three columns, a query name separated from an interval by a pipe, the
+subject identifier, and the bit score. This is converted to the four
+columns of BED output shown in Figure~\ref{fig:b2b}B, where the query
+name is split in three columns, name, start, and end, followed by the
+designation of the top scoring subject.
+
+\begin{figure}[ht]
+  \begin{center}
+    \begin{tabular}{c|c}
+      \textbf{A} & \textbf{B}\\
+      \input{../blast2bed/t1}
+      &
+      \input{../blast2bed/t2}
+    \end{tabular}
+  \end{center}
+  \caption{Example input (\textbf{A}) and output (\textbf{B}) of \ty{blast2bed}}.\label{fig:b2b}
+\end{figure}
+
+For example, the interval \ty{p|31..130} has two annotations, $s_1$
+with score 174 and $s_2$ with score 158. In the output of
+\ty{blast2bed.awk} this is reduced to the top-scoring annotation,
+$s_1$.
+
+BED coordinates are zero-based and end-exclusive, hence the apparent
+changes in the start positions but not the end positions in
+Figure~\ref{fig:b2b}. If more than one subject has the same top score,
+all top-scoring subjects are listed in the fourth column, separated by
+commas.
+
+\subsection*{Implementation}
+In the outline of \ty{blast2bed.awk} we check the given line, before
+we store the annotation and the score.
+\bpr{blast2bed.awk}{pr:bb}
+#+end_export
+#+begin_src awk <<blast2bed.awk>>=
+  {
+    ##<<Check line, Pr. \ref{pr:bb}>>
+    ##<<Store annotation and score, Pr. \ref{pr:bb}>>
+  } END {
+    ##<<Iterate over annotations, Pr. \ref{pr:bb}>>
+  }
+#+end_src
+#+begin_export latex
+\epr A line should contain three tokens. If not, something is wrong
+and we exit with a friendly message.
+#+end_export
+#+begin_src awk <<Check line, Pr. \ref{pr:bb}>>=
+  if (NF != 3) {
+    m = "please make sure your input has three columns "
+    m = m "of the form \"q|1..100 s_1 169\""
+    print m
+    exit 1
+  }
+#+end_src
+#+begin_export latex
+As explained above, when storing the annotation and score, we
+summarize co-optimal annotations. To do this, we use the query name as
+key. If the query name is new, we just store the corresponding
+annotation and score, knowing that annotations are ordered by
+score. Otherwise, if we have seen the query before, we check whether
+the new annotation has an identical score. In that case, we append a
+comma and the new annotation to the list of annotations.
+#+end_export
+#+begin_src awk <<Store annotation and score, Pr. \ref{pr:bb}>>=
+  name = $1
+  annotation = $2
+  score = $3
+  if (!annotations[name]) {
+    annotations[name] = annotation
+    scores[name] = score
+  } else if (scores[name] == score) {
+    annotations[name] = annotations[name] "," $2
+  }
+#+end_src
+#+begin_export latex
+We have now stored all annotations, so we iterate over them and for
+each one get the sequence name and coordinates, before we print the
+BED line.
+#+end_export
+#+begin_src awk <<Iterate over annotations, Pr. \ref{pr:bb}>>=
+  for (name in annotations) {
+    annotation = annotations[name]
+    ##<<Extract sequence name and coordinates, Pr. \ref{pr:bb}>>
+    ##<<Print BED line, Pr. \ref{pr:bb}>>
+  }
+#+end_src
+#+begin_export latex
+To extract the sequence name and its coordinates, we first split the
+query name at the pipe character. The last element of the resulting
+array now contains the interval coordinates, the other elements the
+sequence name. We reconstruct the sequence name and split the
+coordinates at the two dots to get the start and end position.
+#+end_export
+#+begin_src awk <<Extract sequence name and coordinates, Pr. \ref{pr:bb}>>=
+  split(name, arr, /\|/)
+  name = arr[1]
+  n = length(arr)
+  for (i=2; i<n; i++)
+    name = name "|" arr[i]
+  split(arr[n], arr, /\.\./)
+  start = arr[1]
+  end = arr[2]
+#+end_src
+#+begin_export latex
+As illustrated in Figure~\ref{fig:b2b}B, a BED line consists of the
+query name, the start and end positions of the interval, and the
+annotation. Positions are zero-based and intervals end-exclusive. To
+ensure intervals are ordered along the query, we sort them by start
+position.
+#+end_export
+#+begin_src awk <<Print BED line, Pr. \ref{pr:bb}>>=
+  printf "%s\t%d\t%d\t%s\n",
+    name, start-1, end, annotation | "sort -k 2 -n"
+#+end_src

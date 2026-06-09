@@ -6,10 +6,9 @@ distinct annotations in an input file. Then it merges the intervals
 for each annotation. We implement this merging by repeatedly
 extracting the intervals with a specific annotation from the input
 file and passing them to the \ty{merge} program of Bedtools. So we
-repeatedly parse the same input, which we prepare by storing the input
-in a temporary file. Having written the data to the temporary file, we
-close it, and having used it, we delete it.
-\bpr{getAnn.awk}{pr:ga}
+repeatedly parse the same input, which we store in a temporary file
+for this purpose. Having written the data to the temporary file, we
+close it, and having used it, we delete it.  \bpr{getAnn.awk}{pr:ga}
 #+end_export
 #+begin_src awk <<getAnn.awk>>=
   BEGIN {
@@ -53,9 +52,9 @@ of Bedtools.
   tmpl = tmpl "bedtools merge -c 4 -o distinct"
 #+end_src
 #+begin_export latex
-To apply the command, we insert the annotation and execute it. We
-convert the intervals returned by \ty{merge} to one-based,
-end-inclusive.
+To apply the command we have just constructed, we insert the
+annotation and execute it. We convert the intervals returned by
+\ty{merge} to one-based, end-inclusive.
 #+end_export
 #+begin_src awk <<Apply command, Pr. \ref{pr:ga}>>=
   cmd = sprintf(tmpl, annotation) bed

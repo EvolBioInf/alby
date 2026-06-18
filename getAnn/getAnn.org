@@ -44,8 +44,8 @@ each one.
 #+end_src
 #+begin_export latex
 We use \ty{grep} to extract the intervals for a given annotation from
-the temporary file. These intervals are fed to the \ty{merge} program
-of Bedtools.
+the temporary file. These intervals are piped to the \ty{merge}
+program of Bedtools.
 #+end_export
 #+begin_src  awk <<Construct command, Pr. \ref{pr:ga}>>=
   tmpl = "grep -P '\\t%s$' " tmpFile " | "

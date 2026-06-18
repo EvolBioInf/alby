@@ -19,7 +19,7 @@ fourth column by the designation of the top scoring subject.
     \end{tabular}
   \end{center}
   \caption{Example input (\textbf{A}) and output (\textbf{B}) of
-    \ty{blast2bed}}; in (\textbf{A}) intervals with two annotations
+    \ty{blast2bed}; in (\textbf{A}) intervals with two annotations
   are shown in bold.\label{fig:b2b}
 \end{figure}
 

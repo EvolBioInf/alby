@@ -113,4 +113,8 @@ We can take the midpoint between 4941 and 5030 as the break point
 predicted with Blast, 4985/4986. This is close to the true result,
 5000/5001. It is also close to the \ty{alfy} result we saw above,
 4965/4966.
+
+To quantify the accuracy of the results generated with
+\ty{getAnn.awk}, take a look at the accuracy calculations done in the
+\href{https://github.com/evolbioinf/alfy}{\ty{alfy}} tutorial.
 #+end_export

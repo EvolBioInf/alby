@@ -20,7 +20,7 @@ fourth column by the designation of the top scoring subject.
   \end{center}
   \caption{Example input (\textbf{A}) and output (\textbf{B}) of
     \ty{blast2bed}; in (\textbf{A}) intervals with two annotations
-  are shown in bold.\label{fig:b2b}
+  are shown in bold.}\label{fig:b2b}
 \end{figure}
 
 In Figure~\ref{fig:b2b}A, the interval \ty{p|31..130} has two

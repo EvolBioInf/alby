@@ -1,14 +1,16 @@
 #+begin_export latex
 \section{\ty{getAnn.awk}}
 The program \ty{getAnn.awk} extracts the annotations contained in the
-output of \ty{blast\-2bed.awk}. It does this by first finding all
-distinct annotations in an input file. Then it merges the intervals
-for each annotation. We implement this merging by repeatedly
-extracting the intervals with a specific annotation from the input
-file and passing them to the \ty{merge} program of Bedtools. So we
-repeatedly parse the same input, which we store in a temporary file
-for this purpose. Having written the data to the temporary file, we
-close it, and having used it, we delete it.  \bpr{getAnn.awk}{pr:ga}
+output of \ty{blast\-2bed.awk} and writes them to standard out in
+\ty{alfy} format. It extracts the annotation from \ty{blast\-2bed.awk}
+by first finding all distinct annotations in an input file. Then it
+merges the intervals for each annotation. We implement this merging by
+repeatedly extracting the intervals with a specific annotation from
+the input file and passing them to the \ty{merge} program of
+Bedtools. So we repeatedly parse the same input, which we store in a
+temporary file for this purpose. Having written the data to the
+temporary file, we close it, and having used it, we delete it.
+\bpr{getAnn.awk}{pr:ga}
 #+end_export
 #+begin_src awk <<getAnn.awk>>=
   BEGIN {
@@ -45,20 +47,29 @@ each one.
 #+begin_export latex
 We use \ty{grep} to extract the intervals for a given annotation from
 the temporary file. These intervals are piped to the \ty{merge}
-program of Bedtools.
+program of Bedtools. We also reserve a variable to store the name of
+the annotated sequence.
 #+end_export
 #+begin_src  awk <<Construct command, Pr. \ref{pr:ga}>>=
   tmpl = "grep -P '\\t%s$' " tmpFile " | "
   tmpl = tmpl "bedtools merge -c 4 -o distinct"
+  name = ""
 #+end_src
 #+begin_export latex
 To apply the command we have just constructed, we insert the
 annotation and execute it. We convert the intervals returned by
-\ty{merge} to one-based, end-inclusive.
+\ty{merge} to one-based, end-inclusive. We further conform to
+\ty{alfy} format by giving a nonsensical score of -1 and writing the
+query name as a FASTA header.
 #+end_export
 #+begin_src awk <<Apply command, Pr. \ref{pr:ga}>>=
   cmd = sprintf(tmpl, annotation) bed
-  while (cmd | getline)
-    printf("%s\t%d\t%d\t%s\n", $1, $2+1, $3, $4)
+  while (cmd | getline) {
+      if ($1 != name) {
+	  name = $1
+	  printf(">%s\n", name)
+      }
+      printf("%s\t%d\t%d\t%s\n", $2+1, $3, -1, $4)
+  }
   close(cmd)
 #+end_src

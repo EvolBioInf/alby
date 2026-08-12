@@ -106,8 +106,9 @@ We convert the Blast output to BED format and extract the annotations.
 #+end_src
 #+begin_export latex
 \begin{verbatim}
-q       1       5030    s_1
-q       4941    10000   s_2
+>q
+1	5030	-1	s_1
+4941	10000	-1	s_2
 \end{verbatim}
 We can take the midpoint between 4941 and 5030 as the break point
 predicted with Blast, 4985/4986. This is close to the true result,

@@ -16,5 +16,5 @@ doc/*.txt
 doc/alby.tex
 doc/blast2bed.tex
 doc/getAnn.tex
-getAnn/tmp.bed
+getAnn/tmp.txt
 tutorial

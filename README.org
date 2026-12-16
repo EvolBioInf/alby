@@ -1,4 +1,4 @@
-* [[https://owncloud.gwdg.de/index.php/s/Rh9DM2BAy98OCNK][alby]]: Alignment-Based local homololgY
+* [[https://evolbio.files.academiccloud.de/s/jLJTcAnc8ariDGz][alby]]: Alignment-Based local homololgY
 Given one query sequence and two or more subject sequences, we'd like
 to find the closest neighbor among the subjects as we move along the
 query. Our experimental program [[https://github.com/evolbioinf/alfy][alfy]] for Alignment-Free local
@@ -20,4 +20,4 @@ Now we can set up the directory =tutorial= and change into it.
   make tutorial
   cd tutorial
 #+end_src
-This contains the scripts to follow the [[https://owncloud.gwdg.de/index.php/s/Rh9DM2BAy98OCNK][tutorial]].
+This contains the scripts to follow the [[https://evolbio.files.academiccloud.de/s/jLJTcAnc8ariDGz][tutorial]].

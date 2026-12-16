@@ -14,6 +14,6 @@ albyDoc.pdf: albyDoc.tex ref.bib $(src)
 %.tex:	../*/%.org
 	bash ../scripts/org2nw $< | noweave -n -x > $@
 publish: albyDoc.pdf
-	cp albyDoc.pdf /home/haubold/WinHome/ownCloud/docs/
+	cp albyDoc.pdf /home/haubold/WinHome/Nextcloud/docs/
 clean:
 	rm -f *.aux *.bbl *.blg *.dvi *.log *.out *.pdf *.toc *.txt $(src)
